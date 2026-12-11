@@ -11,7 +11,7 @@ export type Project = {
   logo: string
   status: ProjectStatus
   since: string
-  users?: number
+  users: number
 }
 
 export type SocialKind = 'x' | 'github' | 'youtube' | 'instagram' | 'telegram'

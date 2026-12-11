@@ -16,7 +16,7 @@ function usersBySlug(body: unknown): Users {
 }
 
 function fallbackUsers(projects: Project[]): Users {
-  return Object.fromEntries(projects.flatMap((p) => (p.users === undefined ? [] : [[p.slug, p.users]])))
+  return Object.fromEntries(projects.map((p) => [p.slug, p.users]))
 }
 
 export function useProjectUsers(projects: Project[]) {

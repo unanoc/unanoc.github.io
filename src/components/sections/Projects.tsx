@@ -15,9 +15,9 @@ const STATUS_DOT: Record<ProjectStatus, string> = {
   archived: 'bg-faint',
 }
 
-function ProjectTile({ p, users }: { p: Project; users?: number }) {
-  const { intl, m, pick, fill } = useI18n()
-  const launched = stripYearSuffix(dateFormat(intl, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(p.since)))
+function ProjectTile({ p, users }: { p: Project; users: number }) {
+  const { intl, m, pick, fill, plural } = useI18n()
+  const launched = stripYearSuffix(dateFormat(intl, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(p.since)))
 
   return (
     <article className="flex flex-col rounded-2xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-ink/15 hover:shadow-[0_6px_24px_-12px_rgb(0_0_0/0.25)]">
@@ -35,15 +35,13 @@ function ProjectTile({ p, users }: { p: Project; users?: number }) {
         </div>
         {p.appStoreUrl && <AppStoreButton href={p.appStoreUrl} />}
       </div>
-      <p className="mt-3 text-[13px] leading-snug text-muted">{pick(p.description)}</p>
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3 text-xs text-faint">
-        {users !== undefined && (
-          <span className="inline-flex items-center gap-1.5">
-            <Users className="size-3.5" />
-            <span className="font-semibold text-ink tabular-nums">{numberFormat(intl).format(users)}</span>
-            {m.projects.users}
-          </span>
-        )}
+      <p className="mt-3 mb-3 text-[13px] leading-snug text-muted">{pick(p.description)}</p>
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-line pt-3 text-xs text-faint">
+        <span className="inline-flex items-center gap-1.5">
+          <Users className="size-3.5" />
+          <span className="font-semibold text-ink tabular-nums">{numberFormat(intl).format(users)}</span>
+          {plural(users, m.projects.users)}
+        </span>
         <span className="inline-flex items-center gap-1.5">
           <Rocket className="size-3.5" />
           {fill(m.projects.launched, { date: launched })}
@@ -72,7 +70,7 @@ export function Projects() {
     <Section title={m.projects.title}>
       <div className="grid gap-3 sm:grid-cols-2">
         {projects.map((p) => (
-          <ProjectTile key={p.name} p={p} users={users[p.slug]} />
+          <ProjectTile key={p.name} p={p} users={users[p.slug] ?? p.users} />
         ))}
         {projects.length % 2 === 1 && <NextTile />}
       </div>
