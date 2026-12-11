@@ -3,12 +3,12 @@ import { useTheme } from '@/hooks/useTheme'
 import { useI18n } from '@/i18n/useI18n'
 import { IconButton } from './IconButton'
 
-export function ThemeToggle({ className }: { className?: string }) {
+export function ThemeToggle() {
   const { dark, toggle } = useTheme()
   const { m } = useI18n()
 
   return (
-    <IconButton onClick={toggle} aria-label={m.ui.toggleTheme} className={className}>
+    <IconButton onClick={toggle} aria-label={m.ui.toggleTheme}>
       {dark ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
     </IconButton>
   )

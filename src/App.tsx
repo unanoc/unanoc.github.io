@@ -1,9 +1,11 @@
 import { motion } from 'motion/react'
+import { lazy, Suspense } from 'react'
 import { Profile } from '@/components/layout/Profile'
 import { Activity } from '@/components/sections/Activity'
 import { Projects } from '@/components/sections/Projects'
-import { Travel } from '@/components/sections/Travel'
 import { EASE_OUT } from '@/lib/motion'
+
+const Travel = lazy(() => import('@/components/sections/Travel').then((m) => ({ default: m.Travel })))
 
 export default function App() {
   return (
@@ -21,7 +23,9 @@ export default function App() {
         </motion.main>
       </div>
       <div className="mt-20 border-t border-line pt-14">
-        <Travel />
+        <Suspense>
+          <Travel />
+        </Suspense>
       </div>
     </div>
   )

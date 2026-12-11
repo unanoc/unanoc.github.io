@@ -1,4 +1,4 @@
-import { countryLocales } from '@/config/i18n'
+import { countryLocales } from '@/config'
 import { DEFAULT_LOCALE, isLocale, type Locale } from './locales'
 
 const CHOICE_KEY = 'lang'

@@ -1,39 +1,36 @@
-import { AnimatePresence, motion } from "motion/react";
-import { useMemo, useState } from "react";
-import { cities, type CityId } from "@/config";
-import { useI18n } from "@/i18n/useI18n";
-import { buildTravel } from "@/lib/travel";
-import { CountryCities } from "@/components/travel/CountryCities";
-import { FlatMap } from "@/components/travel/FlatMap";
-import { FlagRow } from "@/components/travel/FlagRow";
-import { TravelStat } from "@/components/travel/TravelStat";
-import { ViewToggle, type TravelView } from "@/components/travel/ViewToggle";
-import { focusOnCities, focusOnCity } from "@/components/travel/focus";
-import {
-  Globe,
-  type GlobeFlag,
-  type GlobeMarker,
-} from "@/components/travel/Globe";
-import { Section } from "@/components/ui/Section";
+import { AnimatePresence, motion } from 'motion/react'
+import { useMemo, useState } from 'react'
+import { cities, type CityId } from '@/config'
+import { useI18n } from '@/i18n/useI18n'
+import { buildTravel } from '@/lib/travel'
+import { CountryCities } from '@/components/travel/CountryCities'
+import { FlatMap } from '@/components/travel/FlatMap'
+import { FlagRow } from '@/components/travel/FlagRow'
+import { TravelStat } from '@/components/travel/TravelStat'
+import { ViewToggle, type TravelView } from '@/components/travel/ViewToggle'
+import { focusOnCities, focusOnCity } from '@/components/travel/focus'
+import { Globe, type GlobeFlag, type GlobeMarker } from '@/components/travel/Globe'
+import { Section } from '@/components/ui/Section'
+
+function mean(values: number[]) {
+  return values.reduce((sum, v) => sum + v, 0) / values.length
+}
 
 export function Travel() {
-  const { locale, m, pick } = useI18n();
-  const summary = useMemo(() => buildTravel(locale), [locale]);
-  const [countryCode, setCountryCode] = useState<string>();
-  const [cityId, setCityId] = useState<CityId>();
-  const [view, setView] = useState<TravelView>("globe");
+  const { locale, m, pick } = useI18n()
+  const summary = useMemo(() => buildTravel(locale), [locale])
+  const [countryCode, setCountryCode] = useState<string>()
+  const [cityId, setCityId] = useState<CityId>()
+  const [view, setView] = useState<TravelView>('globe')
 
-  const country = summary.countries.find((c) => c.code === countryCode);
-  const visited = useMemo(
-    () => new Set(summary.countries.map((c) => c.numericId)),
-    [summary],
-  );
+  const country = summary.countries.find((c) => c.code === countryCode)
+  const visited = useMemo(() => new Set(summary.countries.map((c) => c.numericId)), [summary])
 
   const focus = useMemo(() => {
-    if (cityId) return focusOnCity(cities[cityId]);
+    if (cityId) return focusOnCity(cities[cityId])
 
-    return country ? focusOnCities(country.cities.map((c) => c.city)) : null;
-  }, [country, cityId]);
+    return country ? focusOnCities(country.cities.map((c) => c.city)) : null
+  }, [country, cityId])
 
   const markers: GlobeMarker[] = useMemo(
     () =>
@@ -47,27 +44,27 @@ export function Travel() {
         })),
       ),
     [summary, countryCode, cityId, pick],
-  );
+  )
 
   const flags: GlobeFlag[] = useMemo(
     () =>
       summary.countries.map((c) => ({
         code: c.code,
         numericId: c.numericId,
-        lat: c.cities.reduce((sum, s) => sum + s.city.lat, 0) / c.cities.length,
-        lng: c.cities.reduce((sum, s) => sum + s.city.lng, 0) / c.cities.length,
+        lat: mean(c.cities.map((s) => s.city.lat)),
+        lng: mean(c.cities.map((s) => s.city.lng)),
       })),
     [summary],
-  );
+  )
 
   function selectCountry(code: string | undefined) {
-    setCityId(undefined);
-    setCountryCode(code);
+    setCityId(undefined)
+    setCountryCode(code)
   }
 
   function selectByNumericId(numericId: string) {
-    const hit = summary.countries.find((c) => c.numericId === numericId);
-    if (hit) selectCountry(hit.code === countryCode ? undefined : hit.code);
+    const hit = summary.countries.find((c) => c.numericId === numericId)
+    if (hit) selectCountry(hit.code === countryCode ? undefined : hit.code)
   }
 
   const details = (
@@ -76,11 +73,7 @@ export function Travel() {
         <TravelStat n={summary.countries.length} forms={m.travel.countries} />
         <TravelStat n={summary.cityCount} forms={m.travel.cities} />
       </div>
-      <FlagRow
-        countries={summary.countries}
-        selected={countryCode}
-        onSelect={selectCountry}
-      />
+      <FlagRow countries={summary.countries} selected={countryCode} onSelect={selectCountry} />
       <AnimatePresence mode="wait" initial={false}>
         {country && (
           <motion.div
@@ -96,22 +89,13 @@ export function Travel() {
         )}
       </AnimatePresence>
     </>
-  );
+  )
 
   return (
-    <Section
-      title={m.travel.title}
-      meta={<ViewToggle value={view} onChange={setView} />}
-    >
-      {view === "map" ? (
+    <Section title={m.travel.title} meta={<ViewToggle value={view} onChange={setView} />}>
+      {view === 'map' ? (
         <div className="space-y-6">
-          <FlatMap
-            label={m.travel.mapView}
-            visited={visited}
-            selected={country?.numericId}
-            markers={markers}
-            onCountryClick={selectByNumericId}
-          />
+          <FlatMap label={m.travel.mapView} visited={visited} selected={country?.numericId} markers={markers} onCountryClick={selectByNumericId} />
           <div className="min-w-0">{details}</div>
         </div>
       ) : (
@@ -133,5 +117,5 @@ export function Travel() {
         </div>
       )}
     </Section>
-  );
+  )
 }

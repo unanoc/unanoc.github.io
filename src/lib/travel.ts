@@ -8,7 +8,7 @@ const NAME_OVERRIDES: Partial<Record<Locale, Record<string, string>>> = {
   ru: { KR: 'Южная Корея', US: 'США', GB: 'Великобритания', AE: 'ОАЭ' },
 }
 
-export type CityStop = {
+type CityStop = {
   id: CityId
   city: City
 }

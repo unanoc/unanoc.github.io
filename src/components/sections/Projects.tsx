@@ -1,9 +1,9 @@
 import { ArrowUpRight, Hammer, Rocket, Users } from 'lucide-react'
 import { projects } from '@/config'
+import { useProjectUsers } from '@/hooks/useProjectUsers'
 import { dateFormat, numberFormat, stripYearSuffix } from '@/i18n/intl'
 import { useI18n } from '@/i18n/useI18n'
 import { cn } from '@/lib/cn'
-import { useProjectUsers } from '@/lib/project-stats'
 import type { Project, ProjectStatus } from '@/types/content'
 import { AppStoreButton } from '@/components/ui/AppStoreButton'
 import { Section } from '@/components/ui/Section'
@@ -15,7 +15,7 @@ const STATUS_DOT: Record<ProjectStatus, string> = {
   archived: 'bg-faint',
 }
 
-function ProjectTile({ p, users }: { p: Project; users: number }) {
+function ProjectTile({ p, users }: { p: Project; users?: number }) {
   const { intl, m, pick, fill } = useI18n()
   const launched = stripYearSuffix(dateFormat(intl, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(p.since)))
 
@@ -37,11 +37,13 @@ function ProjectTile({ p, users }: { p: Project; users: number }) {
       </div>
       <p className="mt-3 text-[13px] leading-snug text-muted">{pick(p.description)}</p>
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3 text-xs text-faint">
-        <span className="inline-flex items-center gap-1.5">
-          <Users className="size-3.5" />
-          <span className="font-semibold text-ink tabular-nums">{numberFormat(intl).format(users)}</span>
-          {m.projects.users}
-        </span>
+        {users !== undefined && (
+          <span className="inline-flex items-center gap-1.5">
+            <Users className="size-3.5" />
+            <span className="font-semibold text-ink tabular-nums">{numberFormat(intl).format(users)}</span>
+            {m.projects.users}
+          </span>
+        )}
         <span className="inline-flex items-center gap-1.5">
           <Rocket className="size-3.5" />
           {fill(m.projects.launched, { date: launched })}
@@ -70,7 +72,7 @@ export function Projects() {
     <Section title={m.projects.title}>
       <div className="grid gap-3 sm:grid-cols-2">
         {projects.map((p) => (
-          <ProjectTile key={p.name} p={p} users={users[p.slug] ?? 0} />
+          <ProjectTile key={p.name} p={p} users={users[p.slug]} />
         ))}
         {projects.length % 2 === 1 && <NextTile />}
       </div>

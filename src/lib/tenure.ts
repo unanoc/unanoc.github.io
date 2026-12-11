@@ -9,10 +9,7 @@ const MONTHS_IN_YEAR = 12
 type CalendarDay = { y: number; m: number; d: number }
 
 function calendarDay(date: Date, timeZone: string): CalendarDay {
-  const [y, m, d] = dateFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' })
-    .format(date)
-    .split('-')
-    .map(Number)
+  const [y, m, d] = dateFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date).split('-').map(Number)
 
   return { y, m, d }
 }

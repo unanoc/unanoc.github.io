@@ -14,12 +14,6 @@ export type Project = {
   users?: number
 }
 
-export type PublicProjectStats = {
-  project: string
-  metrics: { users?: number } & Record<string, number | undefined>
-  updatedAt: string
-}
-
 export type SocialKind = 'x' | 'github' | 'youtube' | 'instagram' | 'telegram'
 
 export type Social = {
@@ -45,4 +39,3 @@ export type Role = {
 }
 
 export type ClockMood = { from: number; text: Localized }
-

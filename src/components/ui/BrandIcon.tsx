@@ -9,9 +9,9 @@ const PATHS: Record<SocialKind, string> = {
   telegram: siTelegram.path,
 }
 
-export function BrandIcon({ kind, className = 'size-3.5' }: { kind: SocialKind; className?: string }) {
+export function BrandIcon({ kind }: { kind: SocialKind }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+    <svg viewBox="0 0 24 24" className="size-3.5" fill="currentColor" aria-hidden>
       <path d={PATHS[kind]} />
     </svg>
   )

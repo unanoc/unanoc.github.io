@@ -1,9 +1,8 @@
 import type { PostHog } from 'posthog-js'
 import { analytics } from '@/config'
 
-export const SITE_EVENTS = {
-  linkClicked: 'site_link_clicked',
-} as const
+const LINK_CLICKED_EVENT = 'site_link_clicked'
+const LABEL_MAX_LENGTH = 60
 
 function isProductionHost() {
   return analytics.productionHosts.includes(location.hostname)
@@ -18,12 +17,12 @@ function trackOutboundClicks(posthog: PostHog) {
       const url = new URL(link.href, location.href)
       if (url.host === location.host || !url.protocol.startsWith('http')) return
       posthog.capture(
-        SITE_EVENTS.linkClicked,
+        LINK_CLICKED_EVENT,
         {
           destination: url.host,
           href: url.href,
           campaign: url.searchParams.get('ref') ?? url.searchParams.get('ct') ?? undefined,
-          label: link.getAttribute('aria-label') ?? link.textContent?.trim().slice(0, 60),
+          label: link.getAttribute('aria-label') ?? link.textContent?.trim().slice(0, LABEL_MAX_LENGTH),
         },
         { transport: 'sendBeacon' },
       )

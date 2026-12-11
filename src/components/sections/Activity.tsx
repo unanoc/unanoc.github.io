@@ -1,20 +1,26 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { socials } from '@/config'
+import { useDismiss } from '@/hooks/useDismiss'
+import { useGithubActivity, type ActivityDay } from '@/hooks/useGithubActivity'
 import { dateFormat, stripYearSuffix } from '@/i18n/intl'
 import { useI18n } from '@/i18n/useI18n'
 import { cn } from '@/lib/cn'
-import { useGithubActivity, type ActivityDay } from '@/lib/github-activity'
 import { BrandIcon } from '@/components/ui/BrandIcon'
 import { Section } from '@/components/ui/Section'
 
 const LEVELS = ['bg-elevated', 'bg-emerald-500/25', 'bg-emerald-500/50', 'bg-emerald-500/75', 'bg-emerald-500']
+const DAYS_PER_WEEK = 7
 const TIP_EDGE = 72
 const githubUrl = socials.find((s) => s.kind === 'github')?.href
 
-type Tip = { day: ActivityDay; x: number; y: number; pinned: boolean }
+type Tip = { date: string; x: number; y: number; pinned: boolean }
 
 type Cell = ActivityDay & { label: string; dateText: string; countText: string }
+
+function utcDay(date: string) {
+  return new Date(`${date}T00:00:00Z`)
+}
 
 function Title() {
   const label = (
@@ -42,7 +48,7 @@ type GridProps = {
 }
 
 const Grid = memo(function Grid({ cells, leading, activeDate, interactive, onShow, onHide }: GridProps) {
-  const weeks = Math.ceil((leading + cells.length) / 7)
+  const weeks = Math.ceil((leading + cells.length) / DAYS_PER_WEEK)
 
   return (
     <div className="grid min-w-[520px] grid-flow-col grid-rows-7 gap-[2px]" style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}>
@@ -62,7 +68,7 @@ const Grid = memo(function Grid({ cells, leading, activeDate, interactive, onSho
           onMouseLeave={onHide}
           className={cn(
             'aspect-square w-full rounded-[2px] transition-shadow',
-            LEVELS[Math.min(4, Math.max(0, c.level))],
+            LEVELS[Math.min(LEVELS.length - 1, Math.max(0, c.level))],
             !interactive && 'animate-pulse',
             activeDate === c.date && 'ring-1 ring-ink ring-offset-1 ring-offset-bg',
           )}
@@ -85,53 +91,43 @@ export function Activity() {
     const fmt = dateFormat(intl, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
     return days.map((d) => {
-      const dateText = stripYearSuffix(fmt.format(new Date(`${d.date}T00:00:00Z`)))
+      const dateText = stripYearSuffix(fmt.format(utcDay(d.date)))
       const countText = d.count === 0 ? m.activity.none : plural(d.count, m.activity.perDay)
 
       return { ...d, dateText, countText, label: `${countText}, ${dateText}` }
     })
   }, [days, intl, m, plural])
 
-  const leading = days.length > 0 ? new Date(`${days[0].date}T00:00:00Z`).getUTCDay() : 0
+  const leading = days.length > 0 ? utcDay(days[0].date).getUTCDay() : 0
 
   useEffect(() => {
     const el = scrollRef.current
     if (el) el.scrollLeft = el.scrollWidth
   }, [cells])
 
-  useEffect(() => {
-    if (!tip?.pinned) return
-    const close = (e: Event) => {
-      if (e instanceof KeyboardEvent && e.key !== 'Escape') return
-      if (e.type === 'pointerdown' && (e.target as Element | null)?.closest?.('[data-day]')) return
-      pinnedRef.current = false
-      setTip(null)
-    }
-    document.addEventListener('pointerdown', close)
-    document.addEventListener('keydown', close)
+  const closeTip = useCallback(() => {
+    pinnedRef.current = false
+    setTip(null)
+  }, [])
 
-    return () => {
-      document.removeEventListener('pointerdown', close)
-      document.removeEventListener('keydown', close)
-    }
-  }, [tip?.pinned])
+  useDismiss(Boolean(tip?.pinned), closeTip, (target) => Boolean(target.closest('[data-day]')))
 
   const onShow = useCallback((cell: Cell, e: MouseEvent<HTMLButtonElement>, pinned: boolean) => {
-      if (!pinned && pinnedRef.current) return
-      const wrap = wrapRef.current?.getBoundingClientRect()
-      if (!wrap) return
-      const rect = e.currentTarget.getBoundingClientRect()
-      const x = Math.min(wrap.width - TIP_EDGE, Math.max(TIP_EDGE, rect.left + rect.width / 2 - wrap.left))
-      setTip((prev) => {
-        if (pinned && prev?.pinned && prev.day.date === cell.date) {
-          pinnedRef.current = false
+    if (!pinned && pinnedRef.current) return
+    const wrap = wrapRef.current?.getBoundingClientRect()
+    if (!wrap) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const x = Math.min(wrap.width - TIP_EDGE, Math.max(TIP_EDGE, rect.left + rect.width / 2 - wrap.left))
+    setTip((prev) => {
+      if (pinned && prev?.pinned && prev.date === cell.date) {
+        pinnedRef.current = false
 
-          return null
-        }
-        pinnedRef.current = pinned
+        return null
+      }
+      pinnedRef.current = pinned
 
-        return { day: cell, pinned, x, y: rect.top - wrap.top }
-      })
+      return { date: cell.date, pinned, x, y: rect.top - wrap.top }
+    })
   }, [])
 
   const onHide = useCallback(() => {
@@ -140,26 +136,19 @@ export function Activity() {
 
   if (activity.status === 'error') return null
 
-  const tipCell = tip ? cells.find((c) => c.date === tip.day.date) : undefined
+  const tipCell = tip ? cells.find((c) => c.date === tip.date) : undefined
 
   return (
     <Section title={<Title />} meta={activity.status === 'ready' ? plural(activity.total, m.activity.perYear) : undefined}>
       <div ref={wrapRef} className="relative">
-        <div
-          ref={scrollRef}
-          className="overflow-x-auto [scrollbar-width:none]"
-          onScroll={() => {
-            pinnedRef.current = false
-            setTip(null)
-          }}
-        >
-          <Grid cells={cells} leading={leading} activeDate={tip?.day.date} interactive={activity.status === 'ready'} onShow={onShow} onHide={onHide} />
+        <div ref={scrollRef} className="overflow-x-auto [scrollbar-width:none]" onScroll={closeTip}>
+          <Grid cells={cells} leading={leading} activeDate={tip?.date} interactive={activity.status === 'ready'} onShow={onShow} onHide={onHide} />
         </div>
 
         <AnimatePresence>
           {tip && tipCell && (
             <motion.div
-              key={tip.day.date}
+              key={tip.date}
               role="tooltip"
               initial={{ opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}

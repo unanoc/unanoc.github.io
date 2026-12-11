@@ -1,34 +1,22 @@
 import { Check, Globe } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
+import { useDismiss } from '@/hooks/useDismiss'
 import { LOCALE_NAMES, LOCALES } from '@/i18n/locales'
 import { useI18n } from '@/i18n/useI18n'
 import { cn } from '@/lib/cn'
 import { IconButton } from './IconButton'
 
-export function LanguageSwitcher({ className }: { className?: string }) {
+export function LanguageSwitcher() {
   const { locale, setLocale, m } = useI18n()
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    if (!open) return
-    const close = (e: Event) => {
-      if (e instanceof KeyboardEvent && e.key !== 'Escape') return
-      if (e.type === 'pointerdown' && rootRef.current?.contains(e.target as Node)) return
-      setOpen(false)
-    }
-    document.addEventListener('pointerdown', close)
-    document.addEventListener('keydown', close)
-
-    return () => {
-      document.removeEventListener('pointerdown', close)
-      document.removeEventListener('keydown', close)
-    }
-  }, [open])
+  const close = useCallback(() => setOpen(false), [])
+  useDismiss(open, close, (target) => Boolean(rootRef.current?.contains(target)))
 
   return (
-    <div ref={rootRef} className={cn('relative', className)}>
+    <div ref={rootRef} className="relative">
       <IconButton onClick={() => setOpen((v) => !v)} aria-label={m.ui.language} aria-haspopup="menu" aria-expanded={open}>
         <Globe className="size-3.5" />
       </IconButton>
@@ -46,12 +34,13 @@ export function LanguageSwitcher({ className }: { className?: string }) {
             {LOCALES.map((code) => (
               <li key={code} role="none">
                 <button
+                  type="button"
                   role="menuitemradio"
                   aria-checked={code === locale}
                   lang={code}
                   onClick={() => {
                     setLocale(code)
-                    setOpen(false)
+                    close()
                   }}
                   className={cn(
                     'flex w-full items-center justify-between gap-3 rounded-md px-2.5 py-1.5 text-left text-[13px] transition hover:bg-elevated',

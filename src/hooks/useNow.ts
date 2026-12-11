@@ -6,10 +6,13 @@ export function useNow(intervalMs: number) {
   useEffect(() => {
     let id: ReturnType<typeof setTimeout>
     const schedule = () => {
-      id = setTimeout(() => {
-        setNow(new Date())
-        schedule()
-      }, intervalMs - (Date.now() % intervalMs))
+      id = setTimeout(
+        () => {
+          setNow(new Date())
+          schedule()
+        },
+        intervalMs - (Date.now() % intervalMs),
+      )
     }
     schedule()
 

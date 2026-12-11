@@ -1,12 +1,12 @@
 import { geoEquirectangular, geoPath } from 'd3-geo'
 import type { Feature } from 'geojson'
+import { DEG_TO_RAD } from '@/lib/units'
 
 const MASK_W = 720
 const MASK_H = 360
 const DOT_STEP_DEG = 1.8
 const MAX_LAT = 84
 const ALPHA_THRESHOLD = 128
-const DEG_TO_RAD = Math.PI / 180
 
 export type LandDots = {
   count: number

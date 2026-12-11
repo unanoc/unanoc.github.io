@@ -5,6 +5,7 @@ import { dateFormat, stripYearSuffix } from '@/i18n/intl'
 import { useI18n } from '@/i18n/useI18n'
 import type { Localized } from '@/i18n/locales'
 import { EASE_OUT } from '@/lib/motion'
+import { cn } from '@/lib/cn'
 import { formatTenure } from '@/lib/tenure'
 import type { Role } from '@/types/content'
 import { Avatar } from '@/components/ui/Avatar'
@@ -30,7 +31,7 @@ function RoleRow({ role, now }: { role: Role; now: Date }) {
     <li className="flex items-start justify-between gap-3 px-3.5 py-3">
       <div className="min-w-0">
         <p className="flex items-center gap-2 text-[13px] font-medium whitespace-nowrap text-ink">
-          <span className={active ? 'size-1.5 shrink-0 rounded-full bg-emerald-500' : 'size-1.5 shrink-0 rounded-full bg-faint'} />
+          <span className={cn('size-1.5 shrink-0 rounded-full', active ? 'bg-emerald-500' : 'bg-faint')} />
           {pick(role.title)}
         </p>
         <p className="mt-0.5 pl-3.5 text-xs text-faint">
@@ -74,9 +75,7 @@ export function Profile({ className }: { className?: string }) {
       <div className="mt-4 flex items-start gap-2.5 text-sm">
         <Flag code={profile.countryCode} className="mt-1 text-base" />
         <div>
-          <p className="text-ink">
-            {pick(profile.country)}
-          </p>
+          <p className="text-ink">{pick(profile.country)}</p>
           <p className="flex items-center gap-1.5 text-xs text-faint">
             <PulseDot />
             <span className="text-muted tabular-nums">{time}</span>

@@ -73,4 +73,3 @@ export function usePalette() {
 
   return palette
 }
-
