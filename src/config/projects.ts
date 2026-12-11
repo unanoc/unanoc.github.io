@@ -8,7 +8,7 @@ export const projects: Project[] = [
     name: 'Trexp',
     description: {
       en: 'A personal finance tracker for accounts, crypto, investments and subscriptions.',
-      ru: 'Учёт личных финансов: счета, крипта, инвестиции и подписки в одном приложении.',
+      ru: 'Учёт личных финансов: денежные счета, крипта, инвестиции и подписки в одном приложении.',
       ko: '계좌, 크립토, 투자, 구독을 한 앱에서 관리하는 가계부.',
     },
     url: 'https://trexp.app/?ref=unanoc',
