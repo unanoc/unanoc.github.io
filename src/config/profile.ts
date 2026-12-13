@@ -7,9 +7,9 @@ export const profile: Profile = {
   countryCode: 'KR',
   timezone: 'Asia/Seoul',
   bio: {
-    en: 'I dream up and ship apps I use every day.',
-    ru: 'Придумываю и выпускаю приложения, которыми сам пользуюсь каждый день.',
-    ko: '매일 직접 쓰는 앱을 기획하고 출시합니다.',
+    en: 'I build crypto infra by day and ship my own apps by night.',
+    ru: 'Днём строю криптоинфраструктуру, а ночью выпускаю свои приложения.',
+    ko: '낮에는 크립토 인프라를 만들고, 밤에는 제 앱을 출시합니다.',
   },
 }
 
