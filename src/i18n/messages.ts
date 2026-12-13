@@ -20,7 +20,7 @@ export type Messages = {
 }
 
 const en: Messages = {
-  meta: { title: 'Daniel — solo developer', description: 'I build crypto infra by day and ship my own apps by night.' },
+  meta: { title: 'Daniel — solo developer', description: 'I got tired of waiting for the right app, so I build my own.' },
   ui: { toggleTheme: 'Toggle theme', wave: 'Wave', language: 'Language' },
   profile: { since: 'since {date}' },
   tenure: {
@@ -53,7 +53,7 @@ const en: Messages = {
 const ru: Messages = {
   meta: {
     title: 'Daniel — соло-разработчик',
-    description: 'Днём строю криптоинфраструктуру, а ночью выпускаю свои приложения.',
+    description: 'Устал ждать подходящее приложение, поэтому делаю свои.',
   },
   ui: { toggleTheme: 'Сменить тему', wave: 'Помахать', language: 'Язык' },
   profile: { since: 'с {date}' },
@@ -90,7 +90,7 @@ const ru: Messages = {
 }
 
 const ko: Messages = {
-  meta: { title: 'Daniel — 1인 개발자', description: '낮에는 크립토 인프라를 만들고, 밤에는 제 앱을 출시합니다.' },
+  meta: { title: 'Daniel — 1인 개발자', description: '딱 맞는 앱을 기다리다 지쳐서 직접 만듭니다.' },
   ui: { toggleTheme: '테마 변경', wave: '손 흔들기', language: '언어' },
   profile: { since: '{date}부터' },
   tenure: {
